@@ -42,14 +42,24 @@ feature: {feature 目录名}
 created: YYYY-MM-DD
 
 steps:
-  - action: "{paradigm 维度的切片}：{动作描述}"
+  - id: S1
+    action: "{paradigm 维度的切片}：{动作描述}"
     exit_signal: "{退出信号，可独立验证}"
     status: pending
+    depends_on: []
+    covers: [R1]
+    evidence:
+      files: []
+      commands: []
+      tests: []
+      notes: ""
 
 checks:
-  - item: "{检查项描述}"
+  - id: C1
+    item: "{检查项描述}"
     source: 名词契约 | 编排骨架 | 流程级约束 | 挂载点 | 范围守护 | 验收场景
     status: pending
+    covers: [R1]
 ```
 
 `steps`（design 阶段产出）：
@@ -59,6 +69,9 @@ checks:
   - 后端：编排骨架（空实现跑通）→ 计算节点逐个填 → 接通加载/持久化 → 测试覆盖
   - 前端：静态结构 → 交互逻辑 → 状态接入 → 联调 / 样式收尾
 - 4-8 步；每步必须有可独立验证的退出信号
+- `id` 用 `S1/S2/...` 稳定编号，新增只追加不重排；`depends_on` 只能引用同 checklist 内已有 step id
+- `covers` 引用第 3 节 R-ID；纯结构步骤可为空，验收场景 / 范围守护相关步骤必须覆盖对应 R-ID
+- `evidence` 初始为空，由 implement 阶段在 step 标记 `done` 前填写
 - 第 2.5 节结论是"微重构"时，**第 1 步固定是"按第 2.5 节方案做微重构（只搬不改行为）"**，独立退出信号（如"全部测试通过 + 编译绿灯 + 行为相关 diff 为零"），跑通后再进 feature 主体步骤
 
 `checks`（design 阶段产出，提取来源）：
@@ -68,6 +81,7 @@ checks:
 - 挂载点 ← 第 2.3 节每个挂入点（acceptance 反向核对可卸载性）
 - 范围守护 ← 第 1 节"明确不做"每条
 - 验收场景 ← 第 3 节"关键场景清单"每条
+- `id` 用 `C1/C2/...` 稳定编号；`covers` 引用第 3 节 R-ID
 
 不允许编造 design 里不存在的条目。
 
@@ -213,6 +227,7 @@ implement 完成的判据，acceptance 核对的依据。**不写测试代码 / 
 
 - **关键场景清单**：每条"输入 / 触发 → 期望可观察结果"——能被一个测试或一次手工操作验证。覆盖正常路径（对应成功标准）+ 关键边界（边界值、空输入、上下限）+ 关键错误路径（流程级约束的可观察行为）
 - **明确不做的反向核对项**：第 1 节"明确不做"每条 → 写成可被 grep 或测试反向核对的形式（"代码中不应出现对 X API 的调用"、"输出 JSON 不应包含字段 Y"）
+- 每条关键场景和反向核对项都分配稳定 R-ID（`R1/R2/...`）。R-ID 第一次生成后不重排；新增只追加；废弃项保留并标 `deprecated`，供 checklist / review / acceptance 追踪。
 
 ### `## 4. 与项目级架构文档的关系`
 

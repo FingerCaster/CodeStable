@@ -4,7 +4,7 @@
 
 AI 辅助开发里，有几类场景会反复出现——加新功能、修 bug、遇到值得沉淀的经验、做技术选型、摸新模块的代码、接入新仓库。每种场景如果每次从零处理，都会出各自的典型问题：AI 给功能起的术语跟老代码冲突、bug 改完没人记得当时怎么诊断的、上周刚踩过的坑下周又踩一遍。
 
-CodeStable 把这几类场景各配一套子技能，产物放进统一的目录结构、带统一的 YAML frontmatter,互相之间可以检索引用。
+CodeStable 把这几类场景各配一套子技能，产物放进统一的目录结构、带统一的 YAML frontmatter,互相之间可以检索引用。另有可选的 `.codestable/local-memory/` 作为当前机器私有层，不进 Git，也不算共享知识沉淀。
 
 
 ## 技能分成四部分
@@ -31,7 +31,7 @@ CodeStable 把这几类场景各配一套子技能，产物放进统一的目录
 
 **讨论层**——想法还模糊时的统一入口,不直接产出设计或代码:
 
-- `cs-brainstorm` — 和用户对话做分诊:case 1(已经够清楚,直接 feature-design)、case 2(小需求,在 feature 里继续讨论并落 `{slug}-brainstorm.md`)、case 3(大需求,移交给 roadmap)
+- `cs-brainstorm` — 和用户对话做分诊:case 1(已经够清楚,直接 feature-design)、case 2(小需求,可先 checkpoint 防漂移,收敛后落 `{slug}-brainstorm.md`)、case 3(大需求,移交 roadmap)、case 4(大需求先发散,落 open brainstorm 后给 roadmap)
 
 **辅助**——围着前几类转的周边工具:
 
@@ -41,6 +41,7 @@ CodeStable 把这几类场景各配一套子技能，产物放进统一的目录
 - `cs-roadmap` — 把一块装不进单个 feature 的大需求拆成带依赖和状态的子 feature 清单,作为后续多次 feature 流程的种子和排期依据;独立于需求 / 架构档案
 - `cs-guide` — 写给外部读者的开发者指南 / 用户指南
 - `cs-libdoc` — 为库的公开 API 逐条目生成参考文档
+- `cs-local-memory` — 管理 `.codestable/local-memory/` 的索引和 note,只管当前机器私有事实
 
 
 ## 场景路由
@@ -49,7 +50,7 @@ CodeStable 把这几类场景各配一套子技能，产物放进统一的目录
 
 | 场景 | 子技能 |
 |---|---|
-| 想法还模糊 / "有个想法没想清楚" / "先聊聊" | `cs-brainstorm`(分诊后路由到 design / feature-brainstorm 落盘 / roadmap) |
+| 想法还模糊 / "有个想法没想清楚" / "先聊聊" | `cs-brainstorm`(分诊后路由到 design / feature-brainstorm / open brainstorm / roadmap；长聊可写 checkpoint 防漂移) |
 | 新功能 / 新能力 | `cs-feat` |
 | BUG / 异常 / 文档错误 | `cs-issue` |
 | 代码优化 / 重构 / 重写(行为不变) | `cs-refactor` |
@@ -102,10 +103,11 @@ AI 最常见的问题是一口气铺几百行代码才让人看——等发现�
 ## 进一步参考
 
 - `.codestable/reference/shared-conventions.md` — 目录结构、YAML frontmatter 口径、`{slug}-checklist.yaml` 生命周期、收尾 commit 约定、归档类共享规则
+- `.codestable/reference/local-memory.md` — 本机私有记忆层的定位、读写边界和 note 结构
 - `.codestable/reference/tools.md` — `search-yaml.py` / `validate-yaml.py` 用法
 - `.codestable/reference/maintainer-notes.md` — 断点恢复、新增子工作流的登记
 
-目录结构(requirements/、architecture/、roadmap/、features/、issues/、compound/、tools/、reference/)的权威定义在 `shared-conventions.md`。要改目录先改那里——方法是改 `cs-onboard/reference/shared-conventions.md` 这个模板,新项目 onboard 时会带上新版本。
+目录结构(requirements/、architecture/、roadmap/、features/、issues/、compound/、tools/、reference/、local-memory/)的权威定义在 `shared-conventions.md`。要改目录先改那里——方法是改 `cs-onboard/reference/shared-conventions.md` 这个模板,新项目 onboard 时会带上新版本。
 
 
 ## 相关

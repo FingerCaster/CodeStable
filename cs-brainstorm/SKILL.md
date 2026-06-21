@@ -1,6 +1,6 @@
 ---
 name: cs-brainstorm
-description: 想法还模糊时的讨论入口，做分诊后路由到 feature-design / feature-brainstorm / roadmap。AI 是思考伙伴不是记录员。触发：用户说"有个想法还没想清楚"、"先 brainstorm 一下"、"聊一聊这块"、"方向还在摇摆"。不处理 bug 和重构。
+description: 想法还模糊时的讨论入口，做分诊后路由到 feature-design / feature-brainstorm / open brainstorm / roadmap；长聊可写 checkpoint 防漂移。AI 是思考伙伴不是记录员。触发：用户说"有个想法还没想清楚"、"先 brainstorm 一下"、"聊一聊这块"、"方向还在摇摆"。不处理 bug 和重构。
 ---
 
 # cs-brainstorm
@@ -23,10 +23,10 @@ brainstorm 是"讨论层"统一入口。
 
 | case | 规模 | 用户状态 | 产物 |
 |---|---|---|---|
-| **case 1：已经够清楚** | 不限 | 一句话能说清做什么 / 为谁 / 怎么算成功 / 不做什么 | 不落盘，直接 `cs-feat-design` |
-| **case 2：小需求** | 单 feature | 知道要解决什么问题，对解法 / 边界还摇摆 | `.codestable/features/{feature}/{slug}-brainstorm.md` → `cs-feat-design` |
-| **case 3：大需求，拆解 ready** | 多 feature | 心里已有大致模块划分，想直接做拆解和接口契约 | 不落盘，移交 `cs-roadmap` |
-| **case 4：大需求，想 grill** | 多 feature | 还不想拆——想先 grill、发散、产生想法存着 | `.codestable/brainstorms/{slug}/brainstorm.md` → 之后 `cs-roadmap` 读到 |
+| **case 1：已经够清楚** | 不限 | 一句话能说清做什么 / 为谁 / 怎么算成功 / 不做什么 | 不落正式产物，直接 `cs-feat-design` |
+| **case 2：小需求** | 单 feature | 知道要解决什么问题，对解法 / 边界还摇摆 | 可有 checkpoint；收敛后 `.codestable/features/{feature}/{slug}-brainstorm.md` → `cs-feat-design` |
+| **case 3：大需求，拆解 ready** | 多 feature | 心里已有大致模块划分，想直接做拆解和接口契约 | 不落正式产物，移交 `cs-roadmap` |
+| **case 4：大需求，想 grill** | 多 feature | 还不想拆——想先 grill、发散、产生想法存着 | 可有 checkpoint；阶段性结束后 `.codestable/brainstorms/{slug}/brainstorm.md` → 之后 `cs-roadmap` 读到 |
 
 判错 case 不是灾难——**允许升降级**。case 2 聊着发现范围越聊越大切 case 3/4，case 3 聊着发现需要先 grill 切 case 4，case 4 grill 完可以直接拆切 case 3，当场切换出口。
 
@@ -39,6 +39,7 @@ brainstorm 是"讨论层"统一入口。
    - `features/` 下有名字相近的 brainstorm？`roadmap/` 下有相近子目录？`brainstorms/` 下有相关创意记录？
    - 没有 → 当新讨论
    - 有 brainstorm 内容是中断留下的 → 读完汇报"上次聊到 {…}，接着聊还是推翻？"
+   - 有 checkpoint / scratchpad 内容 → 读完先复述"已经确认 / 已排除 / 还没定"三类信息，避免重复提问
    - 有同名 design.md → 告诉用户 design 已开，是不是走错入口
    - 有同名 roadmap → 这块已在 roadmap 跟进，是不是要推进具体子 feature
    - `brainstorms/` 下有相关创意记录 → 读完汇报"之前 {日期} 存过一份脑暴记录，方向是 {…}，接着聊还是直接拆 roadmap？"
@@ -106,6 +107,25 @@ brainstorm 是"讨论层"统一入口。
 2. **发散**——确认问题后再谈方案。提 2-3 个具体候选方向（用户带的方案算其中一个），每个 1-2 句描述 / 价值 / 代价。**至少有一个反直觉候选**（反转 / 去掉常见约束 / 跨领域类比）。所有候选呈现完再给推荐——先锚定再补别的会污染用户判断
 3. **收敛**——选定方向后轻轻勾勒：核心行为？明显不做？最大未知？给 design 热身不是替 design 决定
 
+### 长对话 checkpoint / scratchpad
+
+checkpoint 是防上下文漂移的临时记录，不是最终 brainstorm note。它只记录"已经问清 / 已排除 / 术语边界 / open question"，避免压缩、中断或接续时重复问、改口径。
+
+**触发信号**（满足其一就主动提或直接更新，别等到出口）：
+- case 2 / case 4 已聊 3-5 轮且还没收敛
+- 上下文明显变长、即将中断、或用户说"先记一下"
+- 出现关键结论、排除方案、术语定义、明确不做、open question
+- 做了 spike，结果会影响后续方向
+
+**落点**：
+- case 2：`.codestable/features/{feature}/{slug}-brainstorm-checkpoint.md`
+- case 4：`.codestable/brainstorms/{slug}/checkpoint.md`
+- case 1 / case 3 默认不落；如果聊过非琐碎技术决策且还没进入下游，先问用户要不要存一份精简 checkpoint
+
+**写法**：模板见 `reference.md` 的"checkpoint 模板"。frontmatter 用 `doc_type: brainstorm-checkpoint`、`status: scratch`，正文必须区分 confirmed / rejected / open，不要把倾向写成拍板。
+
+**收敛后**：case 2 / case 4 的最终 brainstorm note 必须吸收 checkpoint 里的有效信息；最终 note 生成后才作为 design / roadmap 的稳定输入。checkpoint 可以留作过程痕迹，但下游读取时只用它防重复和追溯，不把它当 confirmed 方案。
+
 ### 最小 demo / spike
 
 讨论中冒出"这个方向能不能走得通要看 X 实际是不是 Y"——不要靠脑补辩论，**停下来花 5-30 分钟搭个最小 demo 验一下**比再聊三轮更省时。
@@ -122,7 +142,7 @@ brainstorm 是"讨论层"统一入口。
 - case 2：实验代码扔 `.codestable/features/{feature}/` 下（和 brainstorm note 同目录），文件随便起名（`spike.py` / `try-{topic}.ts`）
 - case 4：spike 放 `.codestable/brainstorms/{slug}/`，跟 brainstorm.md 挨着
 - 验完不强制清理——留着以后看也行；用户嫌乱说一声再删
-- **结果必须回写 brainstorm note**——成败都要在"已敲定"那节记一条："{结论} —— 已用 spike 验证（代码见 `{路径}`）"，避免 design / roadmap 阶段再起疑重做
+- **结果必须回写 checkpoint 或最终 brainstorm note**——成败都要记一条："{结论} —— 已用 spike 验证（代码见 `{路径}`）"，避免 design / roadmap 阶段再起疑重做
 
 case 1 / case 3 也能借这个动作（不强求落 brainstorm note），逻辑一样：事实存疑 + 改变方向 + 成本可控。
 
@@ -166,7 +186,7 @@ case 1 / case 3 也能借这个动作（不强求落 brainstorm note），逻辑
 - slug：根据方向自拟英文小写连字符，写进 note 时告诉用户。design 阶段改名只 rename slug 部分日期别动
 - 目录不存在就创建；已存在回到开聊前检查的接续逻辑
 
-只在用户确认进 design 那一刻落盘——对话期间不写文件。`status` 固定 `confirmed`，没有 draft。
+只在用户确认进 design 那一刻落最终 brainstorm note——对话期间只允许按上文更新 checkpoint。最终 note 的 `status` 固定 `confirmed`，没有 draft。
 
 文档模板见同目录 `reference.md` 的"feature brainstorm 模板"。frontmatter 字段口径跟 design / acceptance 共用一组，看 `shared-conventions.md` 第 1 节。
 
@@ -200,7 +220,7 @@ case 1 / case 3 也能借这个动作（不强求落 brainstorm note），逻辑
 - 聊着发现其实一个 feature 能装下 → case 2
 - 聊着发现已经全清楚 → case 1
 
-**落盘**：用户说"先这样"/"差不多了"/"存一下"，或 AI 判断 grill 已到 3-5 轮上限，主动说"这块我先帮你落到 brainstorms 里，之后 roadmap 会读到"。
+**落盘**：用户说"先这样"/"差不多了"/"存一下"，或 AI 判断 grill 已到 3-5 轮上限，主动说"这块我先帮你落到 brainstorms 里，之后 roadmap 会读到"。中途只写 checkpoint，不把未收敛内容伪装成最终 brainstorm。
 
 路径：`.codestable/brainstorms/{slug}/`
 
@@ -227,7 +247,7 @@ case 1 / case 3 也能借这个动作（不强求落 brainstorm note），逻辑
 
 1. **不跳过分诊**——任何长度的讨论开始前都要先判 case
 2. **不替用户决定规模**——case 2 / 3 / 4 边界模糊就问用户"你脑子里这块是一个 feature 能装下的规模吗，还是需要先 grill 存着"
-3. **不落盘非 case 2 / case 4 产物**——case 1 / 3 不写文件
+3. **不落盘非 case 2 / case 4 正式产物**——case 1 / 3 不写最终 brainstorm；checkpoint 只在长对话 / 非琐碎技术决策需要防漂移时使用
 4. **不处理 bug / 重构**
 5. **不在 case 1 / 3 启动 grill 档**——case 1 已清楚硬 grill 反人性，case 3 用户已 ready 拆解不需要 grill
 6. **别自己顺手开始写 design 或 roadmap**——阶段间的人工 checkpoint 是 CodeStable 整套流程的硬约束
@@ -245,3 +265,4 @@ case 1 / case 3 也能借这个动作（不强求落 brainstorm note），逻辑
 - 把 case 3 当 case 4 处理——用户已经 ready 拆解，却强行 grill 拖延节奏
 - 一次只给一个方案让用户评价——用户被锚定提不出别的方向
 - 复述用户方案就落盘——记录员心态，AI 没提供思考伙伴的价值
+- 长聊不写 checkpoint——一旦压缩或中断，后面会重复提问、遗忘已排除方案和术语边界

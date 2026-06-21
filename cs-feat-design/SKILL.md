@@ -11,7 +11,7 @@ description: feature 流程阶段 1——为新功能起草 {slug}-design.md 作
 
 这一阶段的产出是一份方案文件 `{slug}-design.md`，加上从中抽出的行动清单 `{slug}-checklist.yaml`。这两份东西后面会被两个阶段消费——implement 照着推进、acceptance 照着核对，所以这里写错或写漏，下游就跟着错。
 
-> 共享路径和命名约定看 `.codestable/reference/shared-conventions.md`。本阶段一般 feature 目录已经由 brainstorm 创建好了；没有的话在这一步建。
+> 共享路径和命名约定看 `.codestable/reference/shared-conventions.md`。本阶段一般 feature 目录已经由 brainstorm 创建好了；没有的话在这一步建。只有 `{slug}-brainstorm.md` 是已确认输入；`{slug}-brainstorm-checkpoint.md` 只是防长聊漂移的临时记录。
 
 本阶段有三个入口：
 
@@ -123,6 +123,7 @@ design 只管"编排-计算分离"里的编排那一侧：**这次 feature 在�
 
 - 不写"让它能跑"、"用户体验顺畅"这种弱标准——改写成"输入 A 时返回 B"
 - "明确不做"具体到能被 grep 或测试反向核对，不写"不过度设计"这种空话
+- 所有抽象、接口、配置、开关都要能回答"当前谁在用"；如果答案只是"以后可能会用"，先别加
 
 ### 3. 每个 feature 都要能被卸载
 
@@ -136,12 +137,13 @@ design 只管"编排-计算分离"里的编排那一侧：**这次 feature 在�
 
 ### 1. 启动检查
 
-**前置 gate**：需求输入至少含 用户目标 / 核心行为 / 成功标准 / 明确不做 四项（来源 intent / brainstorm / 对话）。缺了补；用户自己说不清就回退到 brainstorm。
+**前置 gate**：需求输入至少含 用户目标 / 核心行为 / 成功标准 / 明确不做 四项（来源 intent / confirmed brainstorm / 对话）。checkpoint 只能用来恢复上下文、避免重复问，不能把 `open` / `当前倾向` 当成已确认需求。缺了补；用户自己说不清就回退到 brainstorm。
 
 **必做 4 条**：
 
-1. **续作检查**——Glob `{slug}-design.md` / `{slug}-intent.md` / `{slug}-brainstorm.md`：
-   - intent / brainstorm：当作输入读入，不重复问已讲清的部分
+1. **续作检查**——Glob `{slug}-design.md` / `{slug}-intent.md` / `{slug}-brainstorm.md` / `{slug}-brainstorm-checkpoint.md`：
+   - intent / confirmed brainstorm：当作输入读入，不重复问已讲清的部分
+   - checkpoint：只用来恢复"已确认 / 已排除 / 未定"上下文；如果还没有最终 brainstorm 且四项前置 gate 不齐，退回 `cs-brainstorm` 收敛
    - design `status=draft` 各节基本完整 → 跳到本流程"5. 整体 review"
    - design 部分节缺失 → 补缺失节，汇报"上次写到 X，补齐统一给你 review"
    - design `status=approved` → 别默认覆盖，问用户接着改还是另起 slug
@@ -193,6 +195,7 @@ AI 默认翻车的姿势是**不思考就往眼前最顺手的文件里加**。
 - **重组目录时多问一步：是稳定模式还是一次性整理**——稳定模式（如"自定义业务组件统一放 `components/custom/`"，未来其他 feature 也该遵守）就在 2.5 末尾加"建议沉淀的 convention"段，提示用户 implement 跑通后走 `cs-decide` 归档；一次性整理（只是这个目录碰巧挤了）就只搬不归档。**design 阶段不直接归档**——方案还没真跑过，留钩子给 implement 后再决定
 - **design 只做安全的微重构，边界严格守住**："只搬不改行为"——文件级靠 IDE rename / move + 编译器校验，目录级靠纯文件移动 + import 路径更新 + 编译器校验。一旦涉及改函数签名 / 改返回值结构 / 改调用关系语义 / 模块拆合，就**超出 design 范围**：写进第 2.5 节末尾的"超出范围的观察"里提示用户"建议后续走 `cs-refactor` 处理"，**不阻塞本 feature、不作为前置依赖**。是否真去做、什么时候做由用户在 feature 之外决定
 - **第 2.5 节随整稿一起 review，不单独确认**——和功能方案打包给用户一次过，避免拆成两轮把节奏拖长
+- 第 2.5 节里凡是只有"未来也许会扩展"的理由、当前没有真实消费点的抽象，一律优先判不做
 
 ### 4. 补齐剩下各节，整稿一次性给 review
 

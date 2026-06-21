@@ -43,6 +43,8 @@ description: 把新仓库或有零散文档的仓库接入 CodeStable 体系，�
     └── maintainer-notes.md
 ```
 
+`.codestable/local-memory/` 是可选的本机私有层，不在标准骨架里；需要时由 `cs-local-memory` 单独创建，且默认 Gitignored。
+
 
 ---
 
@@ -84,7 +86,7 @@ description: 把新仓库或有零散文档的仓库接入 CodeStable 体系，�
 
 **步骤 3：attention.md 提醒**
 
-attention.md 已创建但默认只有空骨架。汇报时提醒用户：有编译前置、测试命令、目录禁区、凭证规则这类"每次 CodeStable 技能启动都必须知道"的信息，后续用 `cs-note` 一条条追加。
+attention.md 已创建但默认只有空骨架。汇报时提醒用户：有编译前置、测试命令、目录禁区、凭证规则这类"每次 CodeStable 技能启动都必须知道"的信息，后续用 `cs-note` 一条条追加；只适用于当前机器的路径 / 私有工具入口 / secret 文件位置则走 `cs-local-memory`。
 
 **步骤 4：验收汇报**
 

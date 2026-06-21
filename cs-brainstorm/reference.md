@@ -2,6 +2,45 @@
 
 本文件只放落盘模板。`cs-brainstorm/SKILL.md` 负责分诊和对话流程；真正要写文件时再读取这里。
 
+## checkpoint 模板
+
+用于长 brainstorm 尚未收敛时防上下文漂移。它是临时记录，不是 design / roadmap 的正式输入。
+
+case 2 路径：`.codestable/features/{feature}/{slug}-brainstorm-checkpoint.md`。
+
+case 4 路径：`.codestable/brainstorms/{slug}/checkpoint.md`。
+
+```markdown
+---
+doc_type: brainstorm-checkpoint
+status: scratch
+scope: feature | open
+slug: {slug}
+updated: YYYY-MM-DD
+summary: 一句话讲当前讨论主题
+tags: [...]
+---
+
+# {主题名} Brainstorm Checkpoint
+
+> 临时记录 | {YYYY-MM-DD} | 非正式方案
+
+## 已确认
+{用户明确点头的目标、边界、术语定义、约束；没有就写"暂无"}
+
+## 已排除
+{被否决的方向 + 否决原因；没有就写"暂无"}
+
+## 当前倾向
+{仍是倾向，不写成决定；没有就写"暂无"}
+
+## Open Questions
+{还没回答、需要后续继续问或验证的问题；没有就写"暂无"}
+
+## 证据 / spike
+{读代码、实验、链接、命令结果；没有就写"暂无"}
+```
+
 ## feature brainstorm 模板
 
 用于 case 2，路径为 `.codestable/features/{feature}/{slug}-brainstorm.md`。

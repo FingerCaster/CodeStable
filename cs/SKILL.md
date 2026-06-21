@@ -35,7 +35,7 @@ description: CodeStable 工作流根入口，介绍体系全貌并把诉求路�
 
 ## 体系一图速读（用户没具体诉求 / 让你介绍时讲这个）
 
-CodeStable 把开发活动建模成 **7 个实体 + 3 个流程**，所有产物聚在 `.codestable/`：
+CodeStable 把开发活动建模成 **7 个实体 + 3 个流程**；另有一个可选的本机私有层 `.codestable/local-memory/`。共享产物聚在 `.codestable/`：
 
 ```
 .codestable/
@@ -48,6 +48,8 @@ CodeStable 把开发活动建模成 **7 个实体 + 3 个流程**，所有产物
 ├── audits/          审计实体（主动扫描发现清单，不定修）
 └── compound/        知识沉淀（learning / trick / decision / explore）
 ```
+
+可选的 `.codestable/local-memory/` 只存当前机器私有事实，不算共享实体树。
 
 **三条流程**：
 
@@ -70,7 +72,7 @@ CodeStable 把开发活动建模成 **7 个实体 + 3 个流程**，所有产物
 | 用户说什么 / 想做什么 | 路由到 |
 |---|---|
 | 仓库还没有 `.codestable/` | **先 `cs-onboard`**——所有其他 cs-* 都依赖这个目录 |
-| 想法还模糊 / "有想法没想清楚" / "先聊聊" / "不知道是不是新功能" | `cs-brainstorm`（分诊后路由到 design / feature-brainstorm 落盘 / roadmap） |
+| 想法还模糊 / "有想法没想清楚" / "先聊聊" / "不知道是不是新功能" | `cs-brainstorm`（分诊后路由到 design / feature-brainstorm / open brainstorm / roadmap；长聊可写 checkpoint 防漂移） |
 | 新功能 / "加个 X" / "实现 XX" | `cs-feat`（路由 design / ff / impl / accept） |
 | BUG / 异常 / 报错 / "这里不对" / "文档错了" | `cs-issue`（路由 report / analyze / fix） |
 | 代码优化 / 重构 / 重写（行为不变） | `cs-refactor` / `cs-refactor-ff` |
@@ -83,6 +85,7 @@ CodeStable 把开发活动建模成 **7 个实体 + 3 个流程**，所有产物
 | 踩坑回顾 / 经验总结 / "值得记下来" | `cs-learn` |
 | 可复用编程模式 / 库用法 / "以后做 X 就该这样" | `cs-trick` |
 | 一两行的项目注意事项 / 编译特殊设置 / 命令陷阱 / "记到 attention.md" | `cs-note` |
+| 当前机器私有路径 / secret 文件位置 / 本机工具入口 | `cs-local-memory` |
 | 开发者指南 / 用户指南 | `cs-guide` |
 | 库 API 参考 | `cs-libdoc` |
 | 用户在 feature / issue 流程中间问"下一步" | 路由到对应入口（`cs-feat` / `cs-issue`），让该入口判断当前阶段 |

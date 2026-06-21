@@ -13,6 +13,9 @@ onboard 完成后骨架（`cs-onboard` 负责搭建）：
 ```
 .codestable/
 ├── attention.md           CodeStable 技能启动必读的项目注意事项
+├── local-memory/          本机私有记忆层（可选；Gitignored；只存当前机器事实）
+│   ├── LOCAL_MEMORY.md    本机私有记忆索引
+│   └── notes/             具体 note
 ├── requirements/          能力愿景层（"用户需要什么、系统提供什么能力来满足"，过去/现在/未来）
 │   ├── VISION.md           中心索引（按 status 分组，每条带 pitch 一句话）
 │   └── {slug}.md           一个能力一份，扁平（cs-req 产出）
@@ -26,9 +29,11 @@ onboard 完成后骨架（`cs-onboard` 负责搭建）：
 │       └── drafts/             可选
 ├── features/              feature spec 聚合根
 │   └── YYYY-MM-DD-{slug}/  每个 feature 一个目录
+│       ├── {slug}-brainstorm-checkpoint.md （可选，case 2 长聊防漂移）
 │       ├── {slug}-brainstorm.md  （可选，case 2 时产出）
 │       ├── {slug}-design.md      （标准流程）
 │       ├── {slug}-checklist.yaml （标准流程）
+│       ├── {slug}-impl-review.md （独立评审，可选 / 高风险 gate）
 │       ├── {slug}-acceptance.md  （标准流程）
 │       └── {slug}-ff-note.md     （fastforward 通道唯一产物，与上面四份互斥）
 ├── issues/                issue spec 聚合根
@@ -45,12 +50,16 @@ onboard 完成后骨架（`cs-onboard` 负责搭建）：
 ├── compound/              沉淀类文档统一目录
 │   └── YYYY-MM-DD-{doc_type}-{slug}.md
 │                          doc_type ∈ {learning, trick, decision, explore}
-├── brainstorm/            brainstorm 阶段 spike 实验代码区（cs-brainstorm 临时产出）
-│   └── {slug}/            一次 spike 一个子目录，文件名随意
-│                          验完不强制清理，结论回写到对应 brainstorm note
+├── brainstorms/           case 4 open brainstorm / checkpoint
+│   └── {slug}/
+│       ├── checkpoint.md  （可选，长聊防漂移，status=scratch）
+│       └── brainstorm.md  （case 4 阶段性结束时产出）
 ├── tools/                 跨工作流共享脚本（onboard 从技能包释放）
 └── reference/             共享参考文档（onboard 从技能包释放）
 ```
+
+`local-memory/` 是可选的本机私有层，不属于标准 onboard 骨架；需要时由 `cs-local-memory` 创建和维护，默认不进 Git。
+详细读写规则见 `.codestable/reference/local-memory.md`。
 
 ### 命名规则
 
@@ -81,7 +90,7 @@ onboard 完成后骨架（`cs-onboard` 负责搭建）：
 
 ## 1. 共享元数据口径
 
-**feature spec**：brainstorm / design / acceptance 共用 `doc_type` / `feature` / `status` / `summary` / `tags`。子技能只补特有字段。`status`：brainstorm = `confirmed`（落盘即确认无 draft）；design = `draft` / `approved`；acceptance 见对应技能。
+**feature spec**：brainstorm / design / acceptance 共用 `doc_type` / `feature` / `status` / `summary` / `tags`。子技能只补特有字段。`status`：brainstorm = `confirmed`（落盘即确认无 draft）；design = `draft` / `approved`；acceptance 见对应技能。`brainstorm-checkpoint` 是临时防漂移记录，`status=scratch`，只能恢复上下文，不能当 confirmed 方案。
 
 **issue spec**：report / analysis / fix-note 共用 `doc_type` / `issue` / `status` / `tags`。`severity` / `root_cause_type` / `path` 由对应阶段按需补。
 
@@ -108,18 +117,29 @@ onboard 完成后骨架（`cs-onboard` 负责搭建）：
 
 `steps` 的粒度是 **编排-计算分离维度的切片策略**——按"先编排骨架、后计算节点、最后持久化与测试"写（最简 Workflow 先行 → 逐个节点填充），**不下沉到 file:line / 函数级**。具体改哪个文件由 implement 阶段决定。
 
+**checklist v2 字段口径**：
+
+- `steps[].id` / `checks[].id`：稳定编号（`S1` / `C1`），新增只追加，不重排
+- `depends_on`：step 之间的前置依赖，只能引用同文件里的 step id
+- `covers`：引用 design 第 3 节的 R-ID；R-ID 只能追加，废弃项保留并标 deprecated
+- `evidence`：implement 完成 step 时写入，至少包含 `files` / `commands` / `tests` / `notes`
+
 **design 的职责**：
 
 - 提取 `steps`（4-8 步，每步独立可验证退出信号）：后端节奏 = 编排骨架 → 计算节点逐个填 → 接通持久化 → 测试覆盖；前端 = 静态结构 → 交互逻辑 → 状态接入 → 联调收尾
 - 提取 `checks`：第 1 节"明确不做"→ 范围守护；第 2.1 接口 → 名词契约；第 2.2 主流程 + 流程级约束 → 编排骨架；第 2.3 挂载点 → 挂载点；第 3 节场景清单 → 验收场景
+- 为 steps / checks 分配稳定 id；验收场景和范围守护类 checks 必须用 `covers` 引用 R-ID
 
 **implement 的职责**：
 
 - 按 `steps` 顺序执行，每步完成把 status `pending` → `done`
+- 标记 `done` 前必须补齐该 step 的 evidence
 - 实现到具体文件级时需要拆分某步、或发现微重构是其前置（参考第 7 节反射检查）→ 跟用户对齐后追加 / 拆分 steps，**不偷偷做**
 - 不改写 `checks`
 
 **acceptance 的职责**：只更新 `checks[].status`（`pending` → `passed` / `failed`），不重写 `steps`。
+
+**impl-review 的职责边界**：需要 review 时，由独立子代理写 `{slug}-impl-review.md`，主会话只调度和读取 verdict。`verdict` 取值 `pass` / `needs-work` / `blocked`；后两者不得直接通过 acceptance。
 
 **写作约束**：子技能描述 checklist 时只补本阶段读 / 写哪一部分，不重新定义生命周期。
 
@@ -231,9 +251,11 @@ feature-design / issue-analyze / issue-fix 动手前到 `.codestable/compound/` 
 
 ---
 
-## 7. 写代码时的反射检查
+## 7. 写代码时的反射检查（防过度设计）
 
-`cs-feat-impl` 和 `cs-issue-fix` 共用。AI 默认会往"大函数 / 大文件 / god class / 处处特殊分支"漂，这一节把漂移截在发生那一刻。
+`cs-feat-impl` 和 `cs-issue-fix` 共用。这一节是 CodeStable 的防过度设计总闸：默认只为当前用户可见的需求、当前已知的约束、当前已确认的依赖做抽象。凡是只能用"以后可能会用到"来解释的层、接口、参数、配置、开关、策略，先停下来，不默认加。
+
+AI 默认会往"大函数 / 大文件 / god class / 处处特殊分支"漂，这一节把漂移截在发生那一刻。
 
 **不是阈值，是触发器**——硬数字会诱发为拆而拆把自然聚合的代码切碎。每条都是"遇到 X 情况就停下来问自己"。
 
@@ -245,8 +267,12 @@ feature-design / issue-analyze / issue-fix 动手前到 `.codestable/compound/` 
 | 要加 `if (特殊情况) { 特殊处理 }` 分支时 | 抽象维度选错了？正确做法可能是把特殊路径和通用路径分成不同函数 / 策略 / 类 |
 | 要 copy-paste 一段代码时 | 能抽成共用还是只字面相似？能抽就抽 |
 | 要给函数加第 4+ 个参数时 | 函数做的事是不是太多了？参数列表是 API 恶化的早期信号 |
+| 要先抽一层通用接口 / 策略 / 中间层，只是为了未来可能复用时 | 现在有没有直接消费点？没有就先别抽 |
+| 要先加配置 / 开关 / 扩展点来"留后路"时 | 现在有没有两个以上真实分支需要切？没有就别加 |
 | 要新写"万能工具类 / helper"时 | 真没归属还是只是想不起来放哪儿就先堆 util？ |
 
 **停下来之后**：反射检查只把问题提出来，结论用户定。停下来想清楚的动作（拆 / 新建 / 重命名 / 抽共用）会让改动超出现有 steps 范围 → 跟用户对齐再决定（纳入当前推进 / 记顺手发现留后续）。
+
+如果停下来看完，发现只有"未来也许会扩展"这个理由，而当前没有可验证的用户价值，先回到 design / decision / roadmap 收敛，不要把未来假设硬写进当前实现。
 
 不许偷偷拆完继续写，也不许忽略信号硬冲。默认动作是停、问、再继续。

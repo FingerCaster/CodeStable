@@ -30,7 +30,7 @@ description: 把"大到塞不进单个 feature"的需求做成完整事前规划
 ## 适用场景
 
 - 用户描述"一眼看出做不完"的大需求（"加权限系统"、"做通知中心"、"接 SSO"）
-- `cs-brainstorm` 判为 case 3 移交过来（brainstorm 只做分诊，不做拆解）
+- `cs-brainstorm` 判为 case 3 移交过来（brainstorm 只做分诊，不做拆解），或 case 4 已落 open brainstorm 后准备拆解
 - 已有 roadmap 加新子 feature / 改依赖 / 调顺序 / 标废弃
 - feature-design 发现要做的事实际是多个 feature 集合，先退回拆
 
@@ -79,6 +79,8 @@ description: 把"大到塞不进单个 feature"的需求做成完整事前规划
 **共同必读**：`.codestable/attention.md` + 用户素材 + `roadmap/` 其他 roadmap（防重复）+ `requirements/` 相关 req + `architecture/` 相关 doc。
 
 **按情况读**：
+- `.codestable/brainstorms/{slug}/brainstorm.md`：如果从 case 4 接手，作为输入材料读入
+- `.codestable/brainstorms/{slug}/checkpoint.md`：如存在，只用于恢复已确认 / 已排除 / open question；不能把 scratch 倾向当成已拍板方案
 - 相关 compound 沉淀：`python .codestable/tools/search-yaml.py --dir .codestable/compound --query "{大需求关键词}"`
 - 已有相关 feature 方案
 
@@ -194,7 +196,7 @@ feature-design 发现接口契约不合理 / 漏了 / 描述不准 → **回 `cs
 | `cs-feat` 下游 | 每条子 feature 是未来一次 feature 流程的种子；起头时 design frontmatter 带 `roadmap` / `roadmap_item` |
 | `cs-feat-accept` 回写方 | acceptance 自动改 items.yaml 为 `done`，本技能只定义格式不负责回写 |
 | `cs-onboard` 创建者 | 建 `roadmap/` 空目录 |
-| `cs-brainstorm` 上游 | case 3 移交本技能，带"真问题 / 大致范围 / 可能子模块"一句话汇总。本技能不重复分诊直接拆 |
+| `cs-brainstorm` 上游 | case 3 移交本技能时带"真问题 / 大致范围 / 可能子模块"一句话汇总；case 4 则读取 open brainstorm。checkpoint 只防重复和追溯，不等于已确认方案 |
 
 ---
 

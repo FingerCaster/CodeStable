@@ -48,3 +48,5 @@ attention.md 是 CodeStable 技能启动必读的项目注意事项入口。onbo
 
 ### 其他
 ```
+
+本机私有记忆另用 `.codestable/local-memory/` 管理，不写进 `attention.md`。
